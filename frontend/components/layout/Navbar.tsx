@@ -34,7 +34,7 @@ export function Navbar() {
             <span className="text-xl font-bold text-gray-900">SecondaryMarket</span>
           </Link>
 
-          {/* Navigation Links */}
+          {/* Navigation Links
           <div className="hidden md:flex items-center space-x-8">
             <Link
               href="/products"
@@ -50,10 +50,45 @@ export function Navbar() {
                 Sell Item
               </Link>
             )}
+          </div> */}
+
+          {/* Search Bar */}
+          <div className="hidden md:flex flex-1 mx-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                const query = formData.get("search");
+                if (query) {
+                  router.push(`/products?search=${encodeURIComponent(query)}`);
+                }
+              }}
+              className="w-full relative"
+            >
+              <input
+                type="text"
+                name="search"
+                placeholder="Search for anything"
+                className="w-full pl-5 pr-12 py-2.5 bg-gray-100 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
+              />
+
+              {/* Search Icon */}
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
+                🔍
+              </div>
+            </form>
           </div>
 
           {/* Auth Section */}
           <div className="flex items-center space-x-4">
+            {isAuthenticated && (
+              <Link href="/products/create">
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4">
+                  + Post for free
+                </Button>
+              </Link>
+            )}
+
             {isAuthenticated ? (
               <>
                 <Link href="/profile">
@@ -69,14 +104,8 @@ export function Navbar() {
                         {user && getInitials(user.name)}
                       </div>
                     )}
-                    <span className="hidden md:block text-sm font-medium text-gray-700">
-                      {user?.name}
-                    </span>
                   </div>
                 </Link>
-                <Button variant="outline" size="sm" onClick={handleLogout}>
-                  Logout
-                </Button>
               </>
             ) : (
               <>
