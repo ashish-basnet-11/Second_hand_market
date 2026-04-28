@@ -42,18 +42,25 @@ export const createProduct = async (data: CreateProductInput, sellerId: string) 
 export const getProducts = async (filters: {
     categoryId?: string;
     city?: string;
+    search?: string;
     minPrice?: number;
     maxPrice?: number;
     page?: number;
     limit?: number;
 }) => {
-    const { categoryId, city, minPrice, maxPrice, page = 1, limit = 20 } = filters;
+    const { categoryId, city, search, minPrice, maxPrice, page = 1, limit = 20 } = filters;
     const skip = (page - 1) * limit;
 
     const where = {
         isActive: true,
         ...(categoryId && { categoryId }),
         ...(city && { city: { contains: city, mode: "insensitive" as const } }),
+        ...(search && {
+            OR: [
+                { title: { contains: search, mode: "insensitive" as const } },
+                { description: { contains: search, mode: "insensitive" as const } },
+            ],
+        }),
         ...(minPrice !== undefined || maxPrice !== undefined
             ? { price: { gte: minPrice, lte: maxPrice } }
             : {}),

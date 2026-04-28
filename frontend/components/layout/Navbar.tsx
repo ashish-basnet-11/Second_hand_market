@@ -1,16 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/lib/store";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/layout/Container";
 import api from "@/lib/api";
 import { getInitials } from "@/lib/utils";
+import { Search, X, Plus } from "lucide-react";
+import { useState, useEffect } from "react";
 
 export function Navbar() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, isAuthenticated, logout } = useAuthStore();
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get("search") || "");
+  }, [searchParams]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      router.push("/products");
+    }
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+    router.push("/products");
+  };
 
   const handleLogout = async () => {
     try {
@@ -25,66 +47,46 @@ export function Navbar() {
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-40">
       <Container>
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+          <Link href="/" className="flex items-center space-x-2 shrink-0">
+            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">SM</span>
             </div>
-            <span className="text-xl font-bold text-gray-900">SecondaryMarket</span>
+            <span className="text-xl font-bold text-gray-900 hidden sm:block">SecondaryMarket</span>
           </Link>
 
-          {/* Navigation Links
-          <div className="hidden md:flex items-center space-x-8">
-            <Link
-              href="/products"
-              className="text-gray-700 hover:text-primary-600 transition-colors font-medium"
-            >
-              Browse
-            </Link>
-            {isAuthenticated && (
-              <Link
-                href="/products/create"
-                className="text-gray-700 hover:text-primary-600 transition-colors font-medium"
-              >
-                Sell Item
-              </Link>
-            )}
-          </div> */}
-
           {/* Search Bar */}
-          <div className="hidden md:flex flex-1 mx-6">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                const query = formData.get("search");
-                if (query) {
-                  router.push(`/products?search=${encodeURIComponent(query)}`);
-                }
-              }}
-              className="w-full relative"
-            >
+          <div className="flex-1 max-w-2xl">
+            <form onSubmit={handleSearch} className="relative group">
               <input
                 type="text"
-                name="search"
-                placeholder="Search for anything"
-                className="w-full pl-5 pr-12 py-2.5 bg-gray-100 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search for anything..."
+                className="w-full pl-10 pr-10 py-2 bg-gray-100 border border-transparent rounded-full focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-50 transition-all text-sm"
               />
-
-              {/* Search Icon */}
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500">
-                🔍
-              </div>
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
+              
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 hover:bg-gray-200 rounded-full text-gray-500 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </form>
           </div>
 
           {/* Auth Section */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
             {isAuthenticated && (
-              <Link href="/products/create">
-                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4">
-                  + Post for free
+              <Link href="/products/create" className="hidden sm:block">
+                <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-4 flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  <span>Post for free</span>
                 </Button>
               </Link>
             )}

@@ -31,6 +31,7 @@ export default function ProductsPage() {
             const params = new URLSearchParams();
             if (searchParams.get("category")) params.set("categoryId", searchParams.get("category")!);
             if (searchParams.get("city")) params.set("city", searchParams.get("city")!);
+            if (searchParams.get("search")) params.set("search", searchParams.get("search")!);
             params.set("page", searchParams.get("page") || "1");
 
             const response = await api.get<ProductsResponse>(`/products?${params.toString()}`);

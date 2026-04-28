@@ -9,11 +9,12 @@ export const createProductHandler = catchAsync(async (req: Request, res: Respons
 });
 
 export const getProductsHandler = catchAsync(async (req: Request, res: Response) => {
-    const { categoryId, city, minPrice, maxPrice, page, limit } = req.query;
+    const { categoryId, city, search, minPrice, maxPrice, page, limit } = req.query;
 
     const result = await getProducts({
         categoryId: categoryId as string | undefined,
         city: city as string | undefined,
+        search: search as string | undefined,
         minPrice: minPrice ? parseFloat(minPrice as string) : undefined,
         maxPrice: maxPrice ? parseFloat(maxPrice as string) : undefined,
         page: page ? parseInt(page as string, 10) : 1,
