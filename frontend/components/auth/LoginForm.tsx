@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react"; // Common icon library
+
 import { loginSchema, type LoginInput } from "@/lib/validation";
 import { useAuthStore } from "@/lib/store";
 import api from "@/lib/api";
@@ -15,6 +17,9 @@ import type { AuthResponse, ApiError } from "@/types";
 export function LoginForm() {
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
+
+  // State for toggling password visibility
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -51,7 +56,7 @@ export function LoginForm() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg">
+          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
             {error}
           </div>
         )}
@@ -64,13 +69,30 @@ export function LoginForm() {
           {...register("email")}
         />
 
-        <Input
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          error={errors.password?.message}
-          {...register("password")}
-        />
+        <div className="relative">
+          <Input
+            label="Password"
+            // Toggle type between password and text
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <button
+            type="button"
+            className="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {/* If showPassword is TRUE, show the Eye (it is visible) */}
+            {/* If showPassword is FALSE, show EyeOff (it is hidden) */}
+            {showPassword ? (
+              <Eye className="h-5 w-5" />
+            ) : (
+              <EyeOff className="h-5 w-5" />
+            )}
+          </button>
+        </div>
 
         <Button type="submit" className="w-full" isLoading={isLoading}>
           Sign In
